@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = '1';
 const here = path.dirname(fileURLToPath(import.meta.url));
-const EXT = path.resolve(here, '../linkedin-fresh-job-radar');
+const EXT = path.resolve(here, '../extension');
 const DOCS = path.resolve(here, '../docs');
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'jp-docs-'));
 

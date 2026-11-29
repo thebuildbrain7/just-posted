@@ -6,7 +6,7 @@ A Chrome/Edge/Brave extension (Manifest V3) that watches LinkedIn's public, logg
 
 1. Open `chrome://extensions` (or `edge://extensions`).
 2. Turn on **Developer mode**.
-3. Click **Load unpacked** and pick this `linkedin-fresh-job-radar` folder.
+3. Click **Load unpacked** and pick this `extension` folder.
 4. Click the radar icon in the toolbar (pin it first) to open the side panel.
 5. Enter a location (and optionally a job title; leave it empty to watch all new jobs there), then click **Start Radar**.
 

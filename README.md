@@ -34,10 +34,10 @@ Please set up the "Just Posted" Chrome extension for me.
 1. Download https://github.com/thebuildbrain7/just-posted into a permanent folder
    (for example Documents/JustPosted) with "git clone", or by downloading and unzipping the ZIP.
    Do NOT use a temporary folder: Chrome loads the extension from this folder every time it starts.
-2. Read linkedin-fresh-job-radar/manifest.json and tell me in plain words which permissions it asks for.
+2. Read extension/manifest.json and tell me in plain words which permissions it asks for.
 3. Open chrome://extensions in Google Chrome (edge://extensions for Microsoft Edge).
 4. Tell me exactly where to click: turn on "Developer mode" (top right), click "Load unpacked",
-   and choose the folder .../JustPosted/linkedin-fresh-job-radar. Give me the full path to paste.
+   and choose the folder .../JustPosted/extension. Give me the full path to paste.
 5. Remind me to pin it (puzzle-piece icon in the toolbar) and click the radar icon to open it.
 
 Do not change any of the extension's files.
@@ -48,7 +48,7 @@ Do not change any of the extension's files.
 1. On this page, click the green **Code** button, then **Download ZIP**, and unzip it into a folder you'll keep, for example `Documents\JustPosted`.
 2. Open `chrome://extensions` in Chrome (or `edge://extensions` in Edge).
 3. Turn on **Developer mode** (top right).
-4. Click **Load unpacked** and select the **`linkedin-fresh-job-radar`** folder inside what you unzipped.
+4. Click **Load unpacked** and select the **`extension`** folder inside what you unzipped.
 5. Click the puzzle-piece icon in the toolbar, **pin** Just Posted, and click it to open the side panel.
 
 Chrome may show a "Developer mode extensions" notice now and then. That's normal for extensions installed this way.
@@ -110,7 +110,7 @@ Just Posted is an independent, free, personal project. It is **not affiliated wi
 
 ## For developers
 
-The extension source is in [`linkedin-fresh-job-radar/`](linkedin-fresh-job-radar/README.md), with technical notes and unit tests (`node --test tests/`). The browser tests (Playwright, using your installed Chrome) are in [`e2e/`](e2e/).
+The extension source is in [`extension/`](extension/README.md), with technical notes and unit tests (`node --test tests/`). The browser tests (Playwright, using your installed Chrome) are in [`e2e/`](e2e/).
 
 ## License
 

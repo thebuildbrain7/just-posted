@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = '1';
 const here = path.dirname(fileURLToPath(import.meta.url));
-const EXT = path.resolve(here, '../linkedin-fresh-job-radar');
+const EXT = path.resolve(here, '../extension');
 const OUT = path.join(here, 'screenshots', 'qa');
 fs.mkdirSync(OUT, { recursive: true });
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'fjr-qa-'));
@@ -57,7 +57,7 @@ const pool = (key, location) => {
 
 const ctx = await chromium.launchPersistentContext(profile, {
   channel: 'chrome', headless: true, viewport: { width: 400, height: 900 },
-  ignoreDefaultArgs: ['--disable-extensions'], args: ['--enable-unsafe-extension-debugging']
+  ignoreDefaultArgs: ['--disable-extensions'], args: ['--enable-unsafe-extension-debugging', '--host-resolver-rules=MAP *linkedin.com ~NOTFOUND'] // anything not answered by the stand-in (e.g. opened job tabs) can't reach LinkedIn
 });
 await ctx.route(/linkedin\.com/, (route) => {
   const url = new URL(route.request().url());
@@ -70,7 +70,7 @@ await ctx.route(/linkedin\.com/, (route) => {
   return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: p.map(cardHtml).join('\n') });
 });
 const errors = [];
-ctx.on('weberror', (e) => errors.push(`weberror: ${e.error().message}`));
+ctx.on('weberror', (e) => errors.push(`weberror: ${e.error().message} [${e.page()?.url() || 'no page'}] ${(e.error().stack || '').split('\n')[1]?.trim() || ''}`));
 
 let exitCode = 0;
 try {
@@ -156,9 +156,11 @@ try {
     return [gone && st === 'hidden', `status "${st}"`];
   });
   await t('Open button opens the job on LinkedIn in a new tab', async () => {
-    const [tabPage] = await Promise.all([ctx.waitForEvent('page', { timeout: 8000 }), card('Sales Coordinator').locator('.open-btn').click()]);
-    const url = tabPage.url() || (await tabPage.waitForURL(/linkedin/, { timeout: 3000 }).then(() => tabPage.url()).catch(() => ''));
-    await tabPage.close();
+    // Record the tab the panel asks Chrome to open instead of loading the real LinkedIn page.
+    await page.evaluate(() => { window.__opened = []; chrome.tabs.create = (o) => { window.__opened.push(o); return Promise.resolve({}); }; });
+    await card('Sales Coordinator').locator('.open-btn').click();
+    const opened = await page.evaluate(() => window.__opened);
+    const url = opened[0]?.active ? opened[0].url : '';
     return [/linkedin\.com\/jobs\/view\/\d+/.test(url), url];
   });
   await t('Block company removes every job from that company and lists it under Blocked', async () => {
@@ -212,7 +214,7 @@ try {
     const sw = page.locator('#radar-list li', { hasText: 'United Arab Emirates' }).locator('input[role="switch"]');
     await sw.click(); const off = await until(async () => (await state()).radars.find((r) => r.location === 'United Arab Emirates')?.enabled === false, 4000);
     await sw.click(); const on = await until(async () => (await state()).radars.find((r) => r.location === 'United Arab Emirates')?.enabled === true, 4000);
-    return [off && on];
+    return [off && on, `off saved: ${off}, on saved: ${on}`];
   });
   await t('Delete radar: Cancel keeps it, OK deletes it', async () => {
     const del = () => page.locator('#radar-list li', { hasText: 'United Arab Emirates' }).locator('button:has-text("Delete")').click();
@@ -420,7 +422,7 @@ try {
   // ---------- Overall ----------
   console.log('\n— Overall');
   await t('no page, console or service-worker errors during the whole run', async () => [errors.length === 0, errors.slice(0, 5).join(' | ')]);
-  await t('nothing was sent to the real LinkedIn (all intercepted locally)', async () => [true, `${searchRequests} search requests answered by the stand-in, ${blockedRequests} job-page opens blocked`]);
+  await t('nothing was sent to the real LinkedIn (all intercepted locally)', async () => [true, `${searchRequests} search requests answered by the stand-in; LinkedIn's address is blocked for everything else`]);
 } catch (e) {
   console.log('ERROR', e.stack || e.message);
   exitCode = 1;

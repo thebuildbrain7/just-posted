@@ -13,7 +13,7 @@
 //  6. No errors in the side panel or service worker.
 
 import { chromium } from 'playwright';
-import { intervalForRadar } from '../linkedin-fresh-job-radar/utils/storage.js';
+import { intervalForRadar } from '../extension/utils/storage.js';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -22,7 +22,7 @@ import os from 'node:os';
 process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = '1';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const EXT = path.resolve(here, '../linkedin-fresh-job-radar');
+const EXT = path.resolve(here, '../extension');
 const SHOTS = path.join(here, 'screenshots');
 fs.mkdirSync(SHOTS, { recursive: true });
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'fjr-e2e-'));
