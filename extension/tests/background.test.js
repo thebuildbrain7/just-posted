@@ -137,6 +137,7 @@ test('429 → 5 min backoff, no fetching during backoff; then 7, 10, 10; 3 succe
   assert.equal(st.lastErrorText, 'LinkedIn rate-limited');
   assert.equal(chrome._alarms['radar-poll'].scheduledTime, st.backoffUntil);
   assert.equal(radar1().lastStatus, 'error');
+  assert.equal(radar1().lastError, 'LinkedIn rate-limited (429)', 'the card says which refusal it was');
 
   count = calls.length;
   fireAlarm();

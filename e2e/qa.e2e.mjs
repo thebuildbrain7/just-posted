@@ -378,6 +378,24 @@ try {
     await page.setViewportSize({ width: 400, height: 900 });
     return [shown && !overflow && ms < 5000, `${await cards().count()} cards in ${ms} ms, overflow ${overflow}${culprit ? ' — ' + culprit : ''}`];
   });
+  await t('a radar with a long name fits at 300px and its switch stays on screen', async () => {
+    const s = await state();
+    const long = 'operations manager · united arab emirates · senior regional coordinator';
+    await page.evaluate((r) => chrome.storage.local.set({ radars: r }), s.radars.map((r, i) => (i === 0 ? { ...r, name: long } : r)));
+    await tab('radars');
+    await page.setViewportSize({ width: 300, height: 900 }); await sleep(400);
+    const res = await page.evaluate(() => {
+      const W = document.documentElement.clientWidth;
+      const sw = document.querySelector('#radar-list li input[role="switch"]').getBoundingClientRect();
+      return { overflow: document.documentElement.scrollWidth > W, switchRight: Math.round(sw.right), W };
+    });
+    await page.evaluate(() => { scrollTo(0, 0); document.querySelectorAll('*').forEach((el) => { if (el.scrollTop) el.scrollTop = 0; }); });
+    await page.screenshot({ path: path.join(OUT, 'radars-long-name-300px.png') });
+    await page.setViewportSize({ width: 400, height: 900 });
+    await page.evaluate((r) => chrome.storage.local.set({ radars: r }), s.radars);
+    await tab('feed');
+    return [!res.overflow && res.switchRight <= res.W, `page overflow ${res.overflow}, switch right edge ${res.switchRight}px of ${res.W}px`];
+  });
   await t('rapid tab switching (60×) leaves the right tab showing', async () => {
     for (let i = 0; i < 60; i++) await tab(['feed', 'radars', 'vault'][i % 3]);
     await tab('feed');

@@ -342,15 +342,16 @@ details.adv[open] summary { margin-bottom: 12px; }
 .empty { padding: 32px 8px; text-align: center; color: var(--label-2); font-size: 13.5px; }
 
 /* ---------- Radars tab ---------- */
-.radar-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.radar-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; } /* a long radar name can never widen the column */
 .radar { --rc: var(--r0); padding: 14px; border-radius: 18px; background: var(--tile); border: 1px solid var(--tile-line); box-shadow: var(--shadow); }
 .radar.off { color: var(--label-2); }
 .radar-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.radar-name { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15.5px; font-weight: 650; letter-spacing: -0.012em; }
-.radar-name::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--rc); flex: none; }
+.radar-name { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15.5px; font-weight: 650; letter-spacing: -0.012em; }
+.radar-name::before { content: ""; display: inline-block; vertical-align: 1px; margin-right: 8px; width: 9px; height: 9px; border-radius: 50%; background: var(--rc); }
+.radar-head input[role="switch"] { flex: none; }
 .radar.off .radar-name::before { opacity: .4; }
-.radar-sum { margin-top: 3px; font-size: 13px; color: var(--label-2); }
-.radar-state { margin-top: 6px; font-size: 12.5px; color: var(--label-2); }
+.radar-sum { margin-top: 3px; font-size: 13px; color: var(--label-2); overflow-wrap: anywhere; }
+.radar-state { margin-top: 6px; font-size: 12.5px; color: var(--label-2); overflow-wrap: anywhere; }
 .radar-state.err { color: var(--red); font-weight: 600; }
 .radar-actions { display: flex; gap: 18px; margin-top: 6px; }
 .settings { background: var(--tile); border: 1px solid var(--tile-line); border-radius: 18px; padding: 2px 16px; box-shadow: var(--shadow); }

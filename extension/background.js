@@ -139,14 +139,14 @@ async function fetchSource(url, { page }) {
       signal: ctrl.signal,
       headers: { Accept: 'text/html,*/*;q=0.8' }
     });
-    if (res.status === 429 || res.status === 999) return { kind: 'limited', status: res.status };
-    if (res.redirected && /authwall|login|checkpoint|uas\//i.test(res.url)) return { kind: 'limited', status: res.status };
+    if (res.status === 429 || res.status === 999) return { kind: 'limited', status: res.status, why: `${res.status}` };
+    if (res.redirected && /authwall|login|checkpoint|uas\//i.test(res.url)) return { kind: 'limited', status: res.status, why: 'sign-in wall' };
     const html = await res.text();
     // LinkedIn answers 400 (empty body) when a search has no results.
     if (res.status === 400 && !html.trim()) return { kind: 'ok', jobs: [], parserWarning: false };
     if (!res.ok) return { kind: 'error', status: res.status };
     const jobs = parseJobCards(html);
-    if (!jobs.length && looksLikeChallengePage(html)) return { kind: 'limited', status: res.status };
+    if (!jobs.length && looksLikeChallengePage(html)) return { kind: 'limited', status: res.status, why: 'robot check' };
     // A real search page is recognisable even when nothing matches: either its results header/list, or
     // LinkedIn's "We couldn't find a match…" page (no-results__ / two-pane-serp-page markup, seen 26 Nov 2026).
     // The guest endpoint has no such marker: an empty body means "no results", anything else unparsed is a warning.
@@ -218,7 +218,7 @@ async function applyBackoff(radar, result) {
       ? 'LinkedIn rate-limited'
       : result.status ? `LinkedIn error ${result.status}` : `Network error${result.message ? ` (${result.message})` : ''}`;
     const radars = state.radars.map((r) => (r.id === radar.id
-      ? { ...r, lastCheckedAt: Date.now(), lastStatus: 'error', lastError: text }
+      ? { ...r, lastCheckedAt: Date.now(), lastStatus: 'error', lastError: result.why ? `${text} (${result.why})` : text }
       : r));
     await setState({
       radars,
