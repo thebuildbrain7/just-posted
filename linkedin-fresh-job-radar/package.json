@@ -1,0 +1,10 @@
+{
+  "name": "just-posted",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Dev-only file for running tests. Not needed by Chrome; leave it out of the store zip.",
+  "scripts": {
+    "test": "node --test tests/"
+  }
+}

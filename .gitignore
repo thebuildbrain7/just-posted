@@ -1,0 +1,12 @@
+# Dependencies
+node_modules/
+
+# Browser-test screenshots
+e2e/screenshots/
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/

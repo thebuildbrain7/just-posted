@@ -1,0 +1,15 @@
+{
+  "name": "just-posted-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Browser tests: loads the real extension in your installed Google Chrome via Playwright.",
+  "scripts": {
+    "test": "node radar.e2e.mjs",
+    "test:offline": "node radar.e2e.mjs --mock-linkedin",
+    "test:qa": "node qa.e2e.mjs",
+    "docs": "node docs.e2e.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.56.1"
+  }
+}

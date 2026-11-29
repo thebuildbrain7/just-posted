@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Just Posted</title>
+<link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <div class="chrome">
+  <header class="top">
+    <div class="brand">
+      <img src="assets/icon48.png" alt="" width="22" height="22">
+      <span>Just Posted</span>
+    </div>
+    <label class="master" title="Pause or resume all radars">
+      <span id="master-label">On</span>
+      <input type="checkbox" id="master" role="switch" aria-label="All radars on">
+    </label>
+  </header>
+
+  <div id="status" class="status" hidden></div>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" class="tab" data-tab="feed" aria-selected="true">Feed <span id="feed-count" class="count"></span></button>
+    <button role="tab" class="tab" data-tab="radars" aria-selected="false">Radars</button>
+    <button role="tab" class="tab" data-tab="vault" aria-selected="false">Copy Vault</button>
+  </nav>
+  </div>
+
+  <main>
+    <!-- FEED -->
+    <section id="tab-feed" class="panel" role="tabpanel">
+      <div id="onboarding" hidden>
+        <h1 class="welcome">See jobs minutes after they're posted</h1>
+        <p class="lead">Enter a job title and location. The radar keeps checking LinkedIn and alerts you the moment something new appears.</p>
+        <div id="onboarding-form"></div>
+      </div>
+
+      <div id="feed-area" hidden>
+        <div class="feed-tools">
+          <div id="radar-chips" class="chips" role="group" aria-label="Show jobs from"></div>
+          <div class="feed-actions">
+            <label class="mini-check"><input type="checkbox" id="show-applied" role="switch"> Show applied</label>
+            <button id="check-now" class="link strong" type="button">Check now</button>
+          </div>
+        </div>
+        <div id="radar-notes"></div>
+        <ul id="feed" class="feed"></ul>
+        <p id="feed-empty" class="empty" hidden></p>
+      </div>
+    </section>
+
+    <!-- RADARS -->
+    <section id="tab-radars" class="panel" role="tabpanel" hidden>
+      <div class="section-head">
+        <h2>Your radars <span id="radar-count" class="muted"></span></h2>
+        <button id="add-radar" class="btn ghost small" type="button">Add radar</button>
+      </div>
+      <div id="radar-editor"></div>
+      <ul id="radar-list" class="radar-list"></ul>
+
+      <h2 class="mt">Settings</h2>
+      <div class="settings">
+        <label class="row">
+          <span>Check every</span>
+          <select id="interval">
+            <option value="auto">Auto (recommended)</option>
+            <option value="1">1 minute</option>
+            <option value="2">2 minutes</option>
+            <option value="3">3 minutes</option>
+            <option value="5">5 minutes</option>
+            <option value="10">10 minutes</option>
+          </select>
+        </label>
+        <p id="interval-hint" class="hint row-hint"></p>
+        <label class="row">
+          <span>Desktop notifications</span>
+          <input type="checkbox" id="notif" role="switch">
+        </label>
+        <div class="row">
+          <label for="sound">Sound chime</label>
+          <span class="row-end">
+            <button id="test-sound" class="link" type="button">Test</button>
+            <input type="checkbox" id="sound" role="switch">
+          </span>
+        </div>
+      </div>
+
+      <h2 class="mt">Blocked companies</h2>
+      <p class="hint">Jobs from these companies never show up or alert you. You can also block from any job card.</p>
+      <form id="block-form" class="inline-form">
+        <input id="block-input" type="text" placeholder="Company name" autocomplete="off">
+        <button class="btn ghost small" type="submit">Block</button>
+      </form>
+      <ul id="blocked" class="tags"></ul>
+
+      <p class="privacy">Runs only in your browser. Requests go to LinkedIn's public job listings with no cookies or login. Your LinkedIn account and tabs are never touched, and no data is sent anywhere else.</p>
+    </section>
+
+    <!-- VAULT -->
+    <section id="tab-vault" class="panel" role="tabpanel" hidden>
+      <p class="hint">Save your answers once, then copy any of them in one click while you fill in an application. Saved only on this computer.</p>
+      <ul id="vault" class="vault"></ul>
+      <button id="add-snippet" class="btn ghost" type="button">Add custom snippet</button>
+    </section>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>

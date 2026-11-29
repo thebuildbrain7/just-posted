@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Just Posted",
+  "short_name": "Just Posted",
+  "version": "1.0.0",
+  "description": "Alerts for new LinkedIn jobs within minutes of posting, newest first. No login, no cookies, no servers. Not affiliated with LinkedIn.",
+  "minimum_chrome_version": "116",
+  "permissions": ["alarms", "notifications", "storage", "sidePanel", "offscreen"],
+  "host_permissions": ["https://www.linkedin.com/jobs-guest/*", "https://www.linkedin.com/jobs/search/*"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "action": {
+    "default_title": "Open Just Posted",
+    "default_icon": {
+      "16": "assets/icon16.png",
+      "48": "assets/icon48.png",
+      "128": "assets/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "assets/icon16.png",
+    "48": "assets/icon48.png",
+    "128": "assets/icon128.png"
+  }
+}
