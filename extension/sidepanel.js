@@ -186,6 +186,7 @@ function updateCheckNow() {
   let label = 'Check now';
   if (ui.checking) { reason = 'Checking LinkedIn now…'; label = 'Checking…'; }
   else if (!st.masterEnabled) reason = 'Radars are paused. Turn them on at the top right.';
+  else if (st.backoffUntil > now && isBreak(st.lastErrorText)) reason = `Short break: LinkedIn limits how often it can be checked. Checks resume automatically in ${formatIn(st.backoffUntil - now)}.`;
   else if (st.backoffUntil > now) reason = `LinkedIn asked us to slow down. Checks resume automatically in ${formatIn(st.backoffUntil - now)}. Checking sooner would extend the block.`;
   else if (!S.radars.some((r) => r.enabled)) reason = 'All radars are switched off.';
   else if (cooldown > 0) {
@@ -201,6 +202,9 @@ function updateCheckNow() {
 }
 let resumeTimer = null;
 
+// A rate limit is a normal, short pause (LinkedIn allows a few checks, then asks for a break), not an error.
+const isBreak = (text) => /^LinkedIn rate-limited/.test(text || '');
+
 async function renderStatus() {
   const el = $('status');
   const st = S.settings;
@@ -212,6 +216,7 @@ async function renderStatus() {
   let cls = 'live';
   let text;
   if (!st.masterEnabled) { cls = 'paused'; text = 'Paused: no checks are running'; }
+  else if (st.backoffUntil > now && isBreak(st.lastErrorText)) { cls = 'paused'; text = `Short break · resuming in ${formatIn(st.backoffUntil - now)}`; }
   else if (st.backoffUntil > now) {
     cls = 'amber';
     text = `${st.lastErrorText || 'LinkedIn rate-limited'} — auto-resuming in ${formatIn(st.backoffUntil - now)}`;
@@ -392,6 +397,7 @@ function radarSummary(r) {
 
 function radarState(r, now) {
   if (!r.enabled) return { text: 'Switched off', err: false };
+  if (r.lastStatus === 'error' && isBreak(r.lastError)) return { text: 'Short break after a LinkedIn limit · resumes automatically', err: false, title: r.lastError };
   if (r.lastStatus === 'error') return { text: `Last check failed: ${r.lastError || 'error'} · ${formatAgo(now - (r.lastCheckedAt || now))}`, err: true };
   if (!r.initialized) return { text: 'Waiting for first check…', err: false };
   if (r.lastCheckedAt) {
@@ -445,7 +451,7 @@ function renderRadarsTab() {
       ),
       h('div', { class: 'radar-sum', text: radarSummary(r) }),
       filters.length ? h('div', { class: 'radar-sum', text: filters.join(' · ') }) : null,
-      h('div', { class: `radar-state${state.err ? ' err' : ''}`, text: state.text }),
+      h('div', { class: `radar-state${state.err ? ' err' : ''}`, text: state.text, title: state.title }),
       h('div', { class: 'radar-actions' },
         h('button', { class: 'link', type: 'button', text: 'Edit', onclick: () => { ui.editing = r.id; renderRadarsTab(); } }),
         h('button', {
@@ -583,9 +589,9 @@ $('check-now').addEventListener('click', async () => {
   try {
     const r = await send('checkNow');
     if (r.skipped === 'too-soon') toast(`Just checked. Try again in ${Math.ceil(r.waitMs / 1000)}s (this protects you from LinkedIn rate limits).`);
-    else if (r.skipped === 'backoff') toast('Paused after a LinkedIn rate limit. It will resume automatically.');
+    else if (r.skipped === 'backoff') toast('Taking a short break after a LinkedIn limit. Checks resume automatically.');
     else if (r.skipped === 'busy') toast('A check is already running.');
-    else if (r.limited) toast('LinkedIn rate-limited this check. Backing off automatically.');
+    else if (r.limited) toast('LinkedIn asked for a short break. Checks resume automatically.');
     else if (r.checked) toast(r.newJobs ? `${r.newJobs} new job${r.newJobs === 1 ? '' : 's'} found!` : 'Checked. Nothing new yet.');
   } catch (e) { toast(e.message); }
   finally {

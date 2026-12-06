@@ -80,7 +80,7 @@ You can run up to 3 radars. They share one "check budget": with several on, they
 ## What it can't do (honest limits)
 
 - **It's only as fresh as LinkedIn's public data.** Usually that's minutes old. Sometimes LinkedIn's logged-out results lag 15+ minutes behind, and the feed tells you when that happens.
-- **LinkedIn limits how often one internet connection can look.** If it does, you'll see an amber "rate-limited — auto-resuming in 5m" bar. The radar pauses and recovers by itself. If LinkedIn limits it again soon after, the next pause is a little longer (7, then 10 minutes at most) until a few checks in a row succeed.
+- **LinkedIn limits how often one internet connection can look.** It allows a few checks, then asks for a break, so now and then you'll see "Short break · resuming in 5m" at the top. That's normal: the radar pauses and carries on by itself, and the 10m window covers the pause, so no jobs are missed. If LinkedIn limits it again soon after, the next pause is a little longer (7, then 10 minutes at most) until a few checks in a row succeed.
 - **It reads about 60 jobs per check.** For very broad searches (all jobs in a big country), some new jobs can be missed. Use a job title or a city.
 - **It can break if LinkedIn changes its pages.** The radar shows a "parser warning" when that happens. Update when a fix is posted.
 - **Notifications blocked?** Allow Chrome in your Windows or macOS notification settings, and check Focus Assist / Do Not Disturb.

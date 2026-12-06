@@ -194,14 +194,14 @@ try {
     disabled: document.getElementById('check-now').disabled,
     title: document.getElementById('check-now').title
   }));
-  check('rate-limited: amber countdown shown and Check now disabled with a reason',
-    /auto-resuming in/.test(paused.status) && paused.disabled && /resume automatically/.test(paused.title), paused.status);
+  check('rate-limited: calm short-break countdown shown and Check now disabled with a reason',
+    /resuming in/.test(paused.status) && paused.disabled && /resume automatically/.test(paused.title), paused.status);
   await page.screenshot({ path: path.join(SHOTS, '4-rate-limited.png') });
   await sleep(8500); // pause ends ~7.3 s from here; the pause must be lifted within ~1 s
   // The button may still show its normal 30 s cooldown after a recent check; what matters is the pause is gone.
   const resumed = await page.evaluate(() => {
     const b = document.getElementById('check-now');
-    return { pauseGone: !/slow down/.test(b.title), amberGone: !document.getElementById('status').classList.contains('amber'), title: b.title };
+    return { pauseGone: !/short break/i.test(b.title), amberGone: !document.getElementById('status').classList.contains('amber'), title: b.title };
   });
   check('rate-limit pause lifts on time (button + status bar)', resumed.pauseGone && resumed.amberGone, resumed.title);
   await page.evaluate((st) => chrome.storage.local.set({ settings: st }), { ...realSettings, backoffUntil: 0, consecutiveErrors: 0, lastErrorText: '' });

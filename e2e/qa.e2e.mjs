@@ -337,22 +337,25 @@ try {
     await sleep(1500);
     return [searchRequests - before === enabled && !!msg, `15 clicks → ${searchRequests - before} request(s) for ${enabled} radars, toast "${msg}"`];
   });
-  await t('a LinkedIn rate limit shows the amber banner and blocks Check now', async () => {
+  await t('a LinkedIn rate limit shows a calm short-break note (not a warning) and blocks Check now', async () => {
     if (!(await lockClear())) return [false, 'lock never cleared'];
     mockMode = '429';
     await page.click('#check-now');
-    const banner = await until(async () => /rate-limited/i.test(await page.textContent('#status')), 20000);
+    const banner = await until(async () => /short break/i.test(await page.textContent('#status')), 20000);
+    const calm = !(await page.getAttribute('#status', 'class')).includes('amber') && (await page.locator('#radar-list .radar-state.err').count()) === 0;
+    await page.screenshot({ path: path.join(OUT, 'short-break-feed.png') });
+    await tab('radars'); await sleep(200); await page.screenshot({ path: path.join(OUT, 'short-break-radars.png') }); await tab('feed');
     const text = (await page.textContent('#status')).trim();
     const before = searchRequests;
     const disabled = await page.isDisabled('#check-now');
     const reason = (await page.getAttribute('#check-now', 'title')) || '';
     const r = await page.evaluate(() => chrome.runtime.sendMessage({ type: 'checkNow' }));
-    return [banner && disabled && /slow down/.test(reason) && ['backoff', 'too-soon'].includes(r.skipped) && searchRequests === before, `"${text}" · button: "${reason.slice(0, 45)}…" · background: ${r.skipped}`];
+    return [banner && calm && disabled && /short break/i.test(reason) && ['backoff', 'too-soon'].includes(r.skipped) && searchRequests === before, `"${text}" · button: "${reason.slice(0, 45)}…" · background: ${r.skipped}`];
   });
   await t('when the pause ends, the banner clears by itself', async () => {
     mockMode = 'ok';
     await page.evaluate(async () => { const { settings } = await chrome.storage.local.get('settings'); await chrome.storage.local.set({ settings: { ...settings, backoffUntil: Date.now() + 1500 } }); });
-    const cleared = await until(async () => !/rate-limited/i.test(await page.textContent('#status')), 8000);
+    const cleared = await until(async () => !/short break/i.test(await page.textContent('#status')), 8000);
     return [cleared, (await page.textContent('#status')).trim()];
   });
 
